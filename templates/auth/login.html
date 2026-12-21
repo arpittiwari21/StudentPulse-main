@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if active_tab == 'register' %}Register{% else %}Sign In{% endif %} - Student Pulse & KIET Portal</title>
+    <!-- Preconnect & Fonts -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --cyan-primary: #00C0FF;
+            --teal-accent: #00D2B4;
+            --gradient-cyan: linear-gradient(135deg, #00C0FF 0%, #00D2B4 100%);
+            --gradient-cyan-hover: linear-gradient(135deg, #00A6DF 0%, #00B69B 100%);
+        }
+
+        body {
+            background-color: #E6F5F8;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 192, 255, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 210, 180, 0.12) 0px, transparent 50%),
+                radial-gradient(#D3E8EE 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            font-family: var(--font-main);
+            color: #333;
+        }
+
+        /* Outer Card Frame */
+        .split-auth-card {
+            background: #FFFFFF;
+            border-radius: 28px;
+            box-shadow: 0 25px 60px -15px rgba(0, 80, 120, 0.15), 0 0 0 1px rgba(0, 192, 255, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 1020px;
+            display: flex;
+            min-height: 620px;
+            position: relative;
+        }
+
+        /* Left Side: Curved Cyan Panel */
+        .welcome-panel {
+            background: var(--gradient-cyan);
+            flex: 0 0 40%;
+            padding: 3.25rem 2.25rem;
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            border-top-right-radius: 90px;
+            border-bottom-right-radius: 90px;
+            overflow: hidden;
+        }
+
+        .welcome-panel::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -20%;
+            width: 140%;
+            height: 140%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .welcome-title {
+            font-size: 2.3rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 0.75rem;
+            color: #FFFFFF;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.02rem;
+            opacity: 0.92;
+            margin-bottom: 1.75rem;
+            font-weight: 500;
+        }
+
+        .btn-welcome-register {
+            border: 2px solid #FFFFFF;
+            color: #FFFFFF;
+            background: transparent;
+            font-weight: 700;
+            padding: 0.65rem 2.5rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 1.02rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+        }
+
+        .btn-welcome-register:hover {
+            background: #FFFFFF;
+            color: #00A6DF;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Right Side: Form Box */
+        .form-box {
+            flex: 0 0 60%;
+            background: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2.25rem 2.75rem;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        /* Mode Switcher Pill Tabs */
+        .auth-mode-tabs {
+            display: flex;
+            background: #F4F6F8;
+            border: 1px solid #E2E8F0;
+            border-radius: 999px;
+            padding: 4px;
+            max-width: 260px;
+            margin: 0 auto 1.15rem;
+        }
+
+        .auth-mode-tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #64748B;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .auth-mode-tab.active {
+            background: var(--gradient-cyan);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0, 192, 255, 0.3);
+        }
+
+        /* Interactive Yeti Mascot atop Form */
+        .yeti-header-wrap {
+            width: 132px;
+            height: 90px;
+            margin: 0 auto -8px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .yeti-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 6px 12px rgba(0, 80, 120, 0.12));
+        }
+
+        .yeti-pupil {
+            transition: transform 0.15s ease-out;
+            transform-origin: center;
+        }
+
+        .yeti-hand {
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease;
+            transform-origin: bottom center;
+        }
+
+        .yeti-hand-left {
+            transform: translateY(60px) translateX(-10px) scale(0.6);
+            opacity: 0;
+        }
+        .yeti-hand-right {
+            transform: translateY(60px) translateX(10px) scale(0.6);
+            opacity: 0;
+        }
+
+        .yeti-container.cover-eyes .yeti-hand-left,
+        .yeti-container.cover-eyes .yeti-hand-right {
+            transform: translateY(0px) translateX(0px) scale(1);
+            opacity: 1;
+        }
+
+        .yeti-container.peeking .yeti-hand-right {
+            transform: translateY(18px) translateX(8px) scale(0.92) rotate(12deg);
+            opacity: 1;
+        }
+
+        .yeti-container.look-down .yeti-pupil {
+            transform: translateY(5px);
+        }
+
+        .yeti-container.curious .yeti-pupil {
+            transform: translateY(-2px) translateX(4px);
+        }
+
+        .form-title {
+            font-size: 1.95rem;
+            font-weight: 800;
+            color: #222222;
+            text-align: center;
+            margin-bottom: 1.1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .auth-pill-input, .auth-pill-select {
+            background: #F4F6F8 !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 999px !important;
+            padding: 0.68rem 1.1rem !important;
+            font-size: 0.94rem !important;
+            color: #1A202C !important;
+            transition: all 0.2s ease;
+        }
+
+        .auth-pill-input:focus, .auth-pill-select:focus {
+            background: #FFFFFF !important;
+            border-color: var(--cyan-primary) !important;
+            box-shadow: 0 0 0 3px rgba(0, 192, 255, 0.2) !important;
+        }
+
+        .input-icon-pill {
+            background: #F4F6F8;
+            border: 1px solid #E2E8F0;
+            border-right: none;
+            border-top-left-radius: 999px;
+            border-bottom-left-radius: 999px;
+            padding-left: 1.05rem;
+            padding-right: 0.6rem;
+            color: #718096;
+        }
+
+        .auth-pill-input.with-icon, .auth-pill-select.with-icon {
+            border-left: none !important;
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+        }
+
+        .btn-peek-pill {
+            border-top-right-radius: 999px !important;
+            border-bottom-right-radius: 999px !important;
+            background: #F4F6F8 !important;
+            border: 1px solid #E2E8F0 !important;
+            border-left: none !important;
+            color: #718096;
+        }
+
+        .btn-cyan-gradient {
+            background: var(--gradient-cyan);
+            border: none;
+            color: #FFFFFF;
+            font-weight: 700;
+            padding: 0.78rem;
+            border-radius: 999px;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 15px rgba(0, 192, 255, 0.35);
+            transition: all 0.25s ease;
+            width: 100%;
+        }
+
+        .btn-cyan-gradient:hover {
+            background: var(--gradient-cyan-hover);
+            color: #FFFFFF;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 192, 255, 0.45);
+        }
+
+        .role-pill-btn {
+            flex: 1;
+            border: 1px solid #E2E8F0;
+            background: #F4F6F8;
+            color: #4A5568;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.45rem 0.75rem;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .role-pill-btn:hover {
+            border-color: var(--cyan-primary);
+            color: #0088B5;
+        }
+
+        .role-pill-btn.active {
+            background: var(--gradient-cyan);
+            border-color: transparent;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0, 192, 255, 0.28);
+        }
+
+        .social-pill-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #4A5568;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .social-pill-btn:hover {
+            border-color: var(--cyan-primary);
+            color: var(--cyan-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 192, 255, 0.18);
+        }
+
+        .captcha-pill {
+            background: #E6F8FC;
+            border: 1px dashed var(--cyan-primary);
+            color: #0088B5;
+            font-family: monospace;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Optional Profile Photo Picker Matching Login Pill Theme */
+        .avatar-upload-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            background: #F4F6F8;
+            border: 1px dashed #BAE6FD;
+            border-radius: 999px;
+            padding: 0.45rem 1rem 0.45rem 0.55rem;
+            transition: all 0.2s ease;
+        }
+
+        .avatar-upload-bar:hover {
+            border-color: var(--cyan-primary);
+            background: #F0FAFF;
+        }
+
+        .avatar-preview-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #E6F8FC;
+            border: 2px solid var(--cyan-primary);
+            color: #0088B5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 1.35rem;
+        }
+
+        .avatar-preview-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .reg-field-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #64748B;
+            margin-bottom: 0.25rem;
+            padding-left: 0.75rem;
+            display: block;
+        }
+
+        @keyframes tearDropFall {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translateY(18px) scale(1.1); opacity: 0; }
+        }
+        .tear-drop {
+            animation: tearDropFall 1.2s infinite ease-in;
+        }
+        .tear-drop:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+        @keyframes bounceEmoji {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15) translateY(-4px); }
+        }
+        .animate-bounce {
+            animation: bounceEmoji 0.6s infinite alternate ease-in-out;
+        }
+        @keyframes shakeForm {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shakeForm 0.5s ease-in-out;
+        }
+        .auth-status-banner {
+            border-radius: 16px;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 860px) {
+            .split-auth-card {
+                flex-direction: column;
+            }
+            .welcome-panel {
+                border-radius: 28px 28px 60px 60px;
+                padding: 2.25rem 1.5rem;
+            }
+            .form-box {
+                padding: 2rem 1.35rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% set current_mode = active_tab|default('login') %}
+    {% set fd = form_data|default({}) %}
+    <div class="split-auth-card">
+        <!-- Left Side: Vibrant Curved Cyan Welcome Panel -->
+        <div class="welcome-panel">
+            <img src="{{ url_for('static', filename='img/student-pulse-logo.svg') }}" alt="Student Pulse" style="width: 64px; height: 64px; margin-bottom: 1.25rem; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.18));">
+            <div class="welcome-title" id="welcomeTitle">
+                {% if current_mode == 'register' %}Welcome Back!{% else %}Hello, Welcome{% endif %}
+            </div>
+            <div class="welcome-subtitle" id="welcomeSubtitle">
+                Official Student Pulse Career & Placement Platform for <strong>KIET</strong>
+            </div>
+            <p class="text-white opacity-75 small mb-4" id="welcomeDesc" style="max-width: 280px; line-height: 1.6;">
+                {% if current_mode == 'register' %}
+                    Already registered in the KIET placement portal? Sign in with your username or @kiet.edu email.
+                {% else %}
+                    Don't have an Account? Join your university portal with your official @kiet.edu credentials.
+                {% endif %}
+            </p>
+            <button type="button" class="btn-welcome-register" id="welcomeToggleBtn" onclick="toggleAuthModeFromPanel()">
+                {% if current_mode == 'register' %}Login{% else %}Register{% endif %}
+            </button>
+
+            <!-- Subtle Institutional Seal -->
+            <div class="mt-4 pt-3 opacity-75 small d-flex align-items-center gap-2">
+                <i class="bi bi-shield-check fs-5"></i> KIET Institutional Security
+            </div>
+        </div>
+
+        <!-- Right Side: Form Box -->
+        <div class="form-box">
+            <!-- Interactive Yeti Mascot -->
+            <div class="yeti-header-wrap yeti-container" id="yetiContainer">
+                <svg class="yeti-svg" viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="yetiFur" cx="50%" cy="40%" r="60%">
+                            <stop offset="0%" stop-color="#E8F6FC"/>
+                            <stop offset="100%" stop-color="#BEE3F8"/>
+                        </radialGradient>
+                        <radialGradient id="yetiFace" cx="50%" cy="45%" r="55%">
+                            <stop offset="0%" stop-color="#DDF0FB"/>
+                            <stop offset="100%" stop-color="#90CDF4"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="48" cy="58" r="16" fill="url(#yetiFur)"/>
+                    <circle cx="48" cy="58" r="9" fill="#FEB2B2"/>
+                    <circle cx="152" cy="58" r="16" fill="url(#yetiFur)"/>
+                    <circle cx="152" cy="58" r="9" fill="#FEB2B2"/>
+                    <ellipse cx="100" cy="80" rx="60" ry="52" fill="url(#yetiFur)"/>
+                    <ellipse cx="100" cy="83" rx="42" ry="34" fill="url(#yetiFace)"/>
+                    <ellipse cx="82" cy="78" rx="12" ry="14" fill="#FFFFFF" stroke="#63B3ED" stroke-width="1.5"/>
+                    <ellipse class="yeti-pupil" id="pupilLeft" cx="82" cy="78" rx="5.5" ry="6.5" fill="#1A202C"/>
+                    <circle cx="80" cy="75" r="2" fill="#FFFFFF"/>
+                    <ellipse cx="118" cy="78" rx="12" ry="14" fill="#FFFFFF" stroke="#63B3ED" stroke-width="1.5"/>
+                    <ellipse class="yeti-pupil" id="pupilRight" cx="118" cy="78" rx="5.5" ry="6.5" fill="#1A202C"/>
+                    <circle cx="116" cy="75" r="2" fill="#FFFFFF"/>
+                    <path d="M 94 90 Q 100 87 106 90 Q 100 96 94 90 Z" fill="#2B6CB0"/>
+                    <path id="yetiMouth" d="M 92 100 Q 100 108 108 100" stroke="#2D3748" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    
+                    <!-- Crying Teardrops for Invalid Input -->
+                    <g id="yetiTears" style="display: none;">
+                        <ellipse class="tear-drop" cx="82" cy="94" rx="3.5" ry="5.5" fill="#00C0FF"/>
+                        <ellipse class="tear-drop" cx="118" cy="94" rx="3.5" ry="5.5" fill="#00C0FF"/>
+                    </g>
+                    <!-- Happy Cheeks for Successful Auth -->
+                    <g id="yetiBlush" style="display: none;">
+                        <ellipse cx="68" cy="85" rx="7" ry="4" fill="#FF8BA7" opacity="0.6"/>
+                        <ellipse cx="132" cy="85" rx="7" ry="4" fill="#FF8BA7" opacity="0.6"/>
+                    </g>
+                    
+                    <g class="yeti-hand yeti-hand-left" id="yetiHandLeft">
+                        <path d="M 40 140 Q 60 85 80 75 Q 90 90 68 140 Z" fill="url(#yetiFur)"/>
+                        <circle cx="80" cy="77" r="15" fill="#DDF0FB" stroke="#90CDF4" stroke-width="2"/>
+                        <circle cx="75" cy="72" r="3.5" fill="#90CDF4"/>
+                        <circle cx="81" cy="69" r="3.5" fill="#90CDF4"/>
+                        <circle cx="87" cy="72" r="3.5" fill="#90CDF4"/>
+                    </g>
+                    <g class="yeti-hand yeti-hand-right" id="yetiHandRight">
+                        <path d="M 160 140 Q 140 85 120 75 Q 110 90 132 140 Z" fill="url(#yetiFur)"/>
+                        <circle cx="120" cy="77" r="15" fill="#DDF0FB" stroke="#90CDF4" stroke-width="2"/>
+                        <circle cx="113" cy="72" r="3.5" fill="#90CDF4"/>
+                        <circle cx="119" cy="69" r="3.5" fill="#90CDF4"/>
+                        <circle cx="125" cy="72" r="3.5" fill="#90CDF4"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Login / Register Switcher Tabs -->
+            <div class="auth-mode-tabs">
+                <button type="button" class="auth-mode-tab {% if current_mode != 'register' %}active{% endif %}" id="tabLoginBtn" onclick="switchAuthMode('login')">
+                    Login
+                </button>
+                <button type="button" class="auth-mode-tab {% if current_mode == 'register' %}active{% endif %}" id="tabRegisterBtn" onclick="switchAuthMode('register')">
+                    Register
+                </button>
+            </div>
+
+            <div class="form-title" id="authFormTitle">
+                {% if current_mode == 'register' %}Create Account{% else %}Login{% endif %}
+            </div>
+
+            <!-- Dynamic Auth Feedback (Happy / Crying Emoji) -->
+            <div id="authFeedback"></div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-3" id="flashMessagesContainer">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show border-0 py-2 small d-flex align-items-center gap-2" role="alert">
+                                {% if category == 'danger' %}
+                                    <span style="font-size: 1.4rem;">😭</span>
+                                {% elif category == 'success' %}
+                                    <span style="font-size: 1.4rem;">😊</span>
+                                {% else %}
+                                    <span style="font-size: 1.2rem;">ℹ️</span>
+                                {% endif %}
+                                <div class="flex-grow-1">{{ message }}</div>
+                                <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- ==================== LOGIN SECTION ==================== -->
+            <div id="loginSection" class="{% if current_mode == 'register' %}d-none{% endif %}">
+                <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm" autocomplete="off">
+                    <input type="hidden" name="login_role" id="loginRoleInput" value="student">
+
+                    <!-- Role Selector (Student / Staff / Admin - No Autofill) -->
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="role-pill-btn active" id="roleBtnStudent" onclick="selectLoginRole('student')">
+                            <i class="bi bi-mortarboard-fill me-1"></i>Student
+                        </button>
+                        <button type="button" class="role-pill-btn" id="roleBtnStaff" onclick="selectLoginRole('staff')">
+                            <i class="bi bi-person-workspace me-1"></i>Staff
+                        </button>
+                        <button type="button" class="role-pill-btn" id="roleBtnAdmin" onclick="selectLoginRole('admin')">
+                            <i class="bi bi-shield-lock-fill me-1"></i>Admin
+                        </button>
+                    </div>
+
+                    <!-- 1. Username / Email -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text input-icon-pill"><i class="bi bi-person-fill"></i></span>
+                            <input type="text" id="emailInput" name="email" class="form-control auth-pill-input with-icon" placeholder="Student Username or Email (@kiet.edu)" autocomplete="one-time-code" readonly onfocus="this.removeAttribute('readonly');" required>
+                        </div>
+                    </div>
+
+                    <!-- 2. Password with Lock Icon & Peek -->
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text input-icon-pill"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" id="passwordInput" name="password" class="form-control auth-pill-input with-icon border-end-0" placeholder="Student Password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+                            <button type="button" class="btn btn-outline-secondary btn-peek-pill text-muted" id="btnTogglePeek">
+                                <i class="bi bi-eye" id="peekIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Security Captcha -->
+                    <div class="mb-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-5">
+                                <div class="captcha-pill">
+                                    {{ captcha_question or '8 + 6 = ?' }}
+                                </div>
+                            </div>
+                            <div class="col-7">
+                                <input type="number" id="captchaInput" name="captcha" class="form-control auth-pill-input text-center fw-bold" placeholder="Captcha Answer" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+                        <div class="form-check">
+                            <input type="checkbox" name="remember" class="form-check-input" id="rememberMe" checked>
+                            <label class="form-check-label small text-muted" for="rememberMe">Remember me</label>
+                        </div>
+                        <a href="#" class="small text-muted text-decoration-none" onclick="alert('Please contact your KIET administrator to reset institutional credentials.'); return false;">Forgot Password</a>
+                    </div>
+
+                    <button type="submit" class="btn-cyan-gradient mb-3">
+                        Login
+                    </button>
+                </form>
+
+                <!-- Special Platforms Login (@kiet.edu) -->
+                <div class="text-center mt-2">
+                    <span class="small text-muted d-block mb-2 fw-semibold">
+                        <i class="bi bi-shield-lock-fill text-primary me-1"></i>or login with Special Platforms (@kiet.edu)
+                    </span>
+                    <div class="d-flex justify-content-center gap-2 mb-2">
+                        <button type="button" class="social-pill-btn shadow-sm" title="Google Workspace for Education (@kiet.edu)" onclick="openSsoModal('google')">
+                            <i class="bi bi-google text-danger fs-5"></i>
+                        </button>
+                        <button type="button" class="social-pill-btn shadow-sm" title="KIET Institutional ERP Portal (@kiet.edu)" onclick="openSsoModal('kiet')">
+                            <i class="bi bi-mortarboard-fill text-primary fs-5"></i>
+                        </button>
+                        <button type="button" class="social-pill-btn shadow-sm" title="Microsoft 365 Campus SSO (@kiet.edu)" onclick="openSsoModal('microsoft')">
+                            <i class="bi bi-microsoft text-info fs-5"></i>
+                        </button>
+                        <button type="button" class="social-pill-btn shadow-sm" title="GitHub Student Developer Pack (@kiet.edu)" onclick="openSsoModal('github')">
+                            <i class="bi bi-github text-dark fs-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== REGISTER SECTION ==================== -->
+            <div id="registerSection" class="{% if current_mode != 'register' %}d-none{% endif %}">
+                <form method="POST" action="{{ url_for('auth.register') }}" enctype="multipart/form-data" id="registerForm">
+                    <!-- Optional Profile Photo -->
+                    <div class="mb-3">
+                        <div class="avatar-upload-bar">
+                            <div class="avatar-preview-circle" id="regAvatarPreview">
+                                <i class="bi bi-person-fill" id="regAvatarPlaceholderIcon"></i>
+                            </div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="small fw-bold text-dark">Profile Photo <span class="badge bg-white text-muted border fw-normal ms-1">Optional</span></div>
+                                <div class="text-muted text-truncate" id="regAvatarFileName" style="font-size: 0.74rem;">PNG, JPG or WEBP (skip if not needed)</div>
+                            </div>
+                            <input type="file" id="regProfilePhoto" name="profile_photo" accept="image/png,image/jpeg,image/gif,image/webp" class="d-none" onchange="handleRegAvatarChange(this)">
+                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill fw-semibold px-3" onclick="document.getElementById('regProfilePhoto').click()">
+                                <i class="bi bi-camera me-1"></i>Choose
+                            </button>
+                            <button type="button" class="btn btn-sm btn-light border rounded-pill d-none" id="btnRemoveAvatar" onclick="clearRegAvatar()" title="Remove photo">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Required Name (First & Last) -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="reg-field-label">First Name *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-person"></i></span>
+                                <input type="text" name="first_name" class="form-control auth-pill-input with-icon yeti-track-input" placeholder="First Name" value="{{ fd.get('first_name', '') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Last Name *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-person-badge"></i></span>
+                                <input type="text" name="last_name" class="form-control auth-pill-input with-icon yeti-track-input" placeholder="Last Name" value="{{ fd.get('last_name', '') }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Username & Mobile No. -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Username *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-at"></i></span>
+                                <input type="text" id="regUsername" name="username" class="form-control auth-pill-input with-icon yeti-track-input" placeholder="e.g. alex_kiet" value="{{ fd.get('username', '') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Mobile No. *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-telephone-fill"></i></span>
+                                <input type="tel" id="regPhone" name="phone" class="form-control auth-pill-input with-icon yeti-track-input" placeholder="10-digit Mobile No." value="{{ fd.get('phone', '') }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KIET Email (@kiet.edu only) & Roll / Enrollment No. -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="reg-field-label">KIET Email * <span class="text-info">(@kiet.edu only)</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-envelope-fill"></i></span>
+                                <input type="email" id="regEmail" name="email" class="form-control auth-pill-input with-icon yeti-track-input" placeholder="yourid@kiet.edu" value="{{ fd.get('email', '') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Roll / Enrollment No. *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-card-text"></i></span>
+                                <input type="text" id="regEnrollment" name="enrollment_number" class="form-control auth-pill-input with-icon yeti-track-input" placeholder="e.g. 2628MCA0206" value="{{ fd.get('enrollment_number', '') }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course & Department -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Course *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-mortarboard-fill"></i></span>
+                                <select name="course" id="regCourse" class="form-select auth-pill-select with-icon" onchange="toggleBranchField()" required>
+                                    {% set sel_course = fd.get('course', '') %}
+                                    <option value="" disabled {% if not sel_course %}selected{% endif %}>Select Course</option>
+                                    <option value="B.Tech" {% if sel_course == 'B.Tech' %}selected{% endif %}>B.Tech</option>
+                                    <option value="M.Tech" {% if sel_course == 'M.Tech' %}selected{% endif %}>M.Tech</option>
+                                    <option value="BCA" {% if sel_course == 'BCA' %}selected{% endif %}>BCA</option>
+                                    <option value="MCA" {% if sel_course == 'MCA' %}selected{% endif %}>MCA</option>
+                                    <option value="BBA" {% if sel_course == 'BBA' %}selected{% endif %}>BBA</option>
+                                    <option value="MBA" {% if sel_course == 'MBA' %}selected{% endif %}>MBA</option>
+                                    <option value="B.Com" {% if sel_course == 'B.Com' %}selected{% endif %}>B.Com</option>
+                                    <option value="M.Com" {% if sel_course == 'M.Com' %}selected{% endif %}>M.Com</option>
+                                    <option value="B.Pharma" {% if sel_course == 'B.Pharma' %}selected{% endif %}>B.Pharma</option>
+                                    <option value="M.Pharma" {% if sel_course == 'M.Pharma' %}selected{% endif %}>M.Pharma</option>
+                                    <option value="D.Pharma" {% if sel_course == 'D.Pharma' %}selected{% endif %}>D.Pharma</option>
+                                    <option value="B.Sc" {% if sel_course == 'B.Sc' %}selected{% endif %}>B.Sc</option>
+                                    <option value="M.Sc" {% if sel_course == 'M.Sc' %}selected{% endif %}>M.Sc</option>
+                                    <option value="LLB" {% if sel_course == 'LLB' %}selected{% endif %}>LLB</option>
+                                    <option value="BA LLB" {% if sel_course == 'BA LLB' %}selected{% endif %}>BA LLB</option>
+                                    <option value="Diploma" {% if sel_course == 'Diploma' %}selected{% endif %}>Polytechnic / Diploma</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Department *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-building"></i></span>
+                                <select name="department" id="regDepartment" class="form-select auth-pill-select with-icon" required>
+                                    {% set sel_dept = fd.get('department', '') %}
+                                    <option value="" disabled {% if not sel_dept %}selected{% endif %}>Select Department</option>
+                                    <option value="Computer Science & Engineering" {% if sel_dept == 'Computer Science & Engineering' %}selected{% endif %}>Computer Science &amp; Engg</option>
+                                    <option value="Department of Computer Applications (BCA)" {% if sel_dept == 'Department of Computer Applications (BCA)' %}selected{% endif %}>Computer Applications (BCA)</option>
+                                    <option value="Department of Computer Applications (MCA)" {% if sel_dept == 'Department of Computer Applications (MCA)' %}selected{% endif %}>Computer Applications (MCA)</option>
+                                    <option value="Department of Business Administration (BBA)" {% if sel_dept == 'Department of Business Administration (BBA)' %}selected{% endif %}>Business Administration (BBA)</option>
+                                    <option value="Department of Management Studies (MBA)" {% if sel_dept == 'Department of Management Studies (MBA)' %}selected{% endif %}>Management Studies (MBA)</option>
+                                    <option value="Information Technology" {% if sel_dept == 'Information Technology' %}selected{% endif %}>Information Technology</option>
+                                    <option value="Computer Science & Information Technology" {% if sel_dept == 'Computer Science & Information Technology' %}selected{% endif %}>CS &amp; Information Tech (CSIT)</option>
+                                    <option value="Computer Science (AI & ML)" {% if sel_dept == 'Computer Science (AI & ML)' %}selected{% endif %}>Computer Science (AI &amp; ML)</option>
+                                    <option value="Electronics & Communication Engineering" {% if sel_dept == 'Electronics & Communication Engineering' %}selected{% endif %}>Electronics &amp; Comm. Engg</option>
+                                    <option value="Electrical & Electronics Engineering" {% if sel_dept == 'Electrical & Electronics Engineering' %}selected{% endif %}>Electrical &amp; Electronics</option>
+                                    <option value="Mechanical Engineering" {% if sel_dept == 'Mechanical Engineering' %}selected{% endif %}>Mechanical Engineering</option>
+                                    <option value="Civil Engineering" {% if sel_dept == 'Civil Engineering' %}selected{% endif %}>Civil Engineering</option>
+                                    <option value="Department of Commerce & Finance" {% if sel_dept == 'Department of Commerce & Finance' %}selected{% endif %}>Commerce &amp; Finance (B.Com / M.Com)</option>
+                                    <option value="School of Pharmacy (B.Pharma / M.Pharma)" {% if sel_dept == 'School of Pharmacy (B.Pharma / M.Pharma)' %}selected{% endif %}>School of Pharmacy (B.Pharma / M.Pharma)</option>
+                                    <option value="Department of Biotechnology & Life Sciences" {% if sel_dept == 'Department of Biotechnology & Life Sciences' %}selected{% endif %}>Biotechnology &amp; Life Sciences</option>
+                                    <option value="School of Law (LLB / BA LLB)" {% if sel_dept == 'School of Law (LLB / BA LLB)' %}selected{% endif %}>School of Law (LLB / BA LLB)</option>
+                                    <option value="Polytechnic & Diploma Engineering" {% if sel_dept == 'Polytechnic & Diploma Engineering' %}selected{% endif %}>Polytechnic / Diploma</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Graduation Year & Conditional B.Tech Branch -->
+                    <div class="row g-2 mb-2">
+                        <div class="{% if sel_course == 'B.Tech' %}col-md-6{% else %}col-12{% endif %}" id="gradYearCol">
+                            <label class="reg-field-label">Graduation Year *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-calendar-event"></i></span>
+                                <input type="number" name="graduation_year" class="form-control auth-pill-input with-icon" min="2020" max="2035" placeholder="e.g. 2026" value="{{ fd.get('graduation_year', '') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 {% if sel_course != 'B.Tech' %}d-none{% endif %}" id="branchFieldWrap">
+                            <label class="reg-field-label">Branch (B.Tech) *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-diagram-3-fill"></i></span>
+                                <select name="branch" id="regBranch" class="form-select auth-pill-select with-icon" {% if sel_course == 'B.Tech' %}required{% else %}disabled{% endif %}>
+                                    {% set sel_branch = fd.get('branch', '') %}
+                                    <option value="" disabled {% if not sel_branch %}selected{% endif %}>Select Branch</option>
+                                    <option value="CSE" {% if sel_branch == 'CSE' %}selected{% endif %}>CSE</option>
+                                    <option value="CSE (AI & ML)" {% if sel_branch == 'CSE (AI & ML)' %}selected{% endif %}>CSE (AI &amp; ML)</option>
+                                    <option value="CSE (DS)" {% if sel_branch == 'CSE (DS)' %}selected{% endif %}>CSE (Data Science)</option>
+                                    <option value="CSIT" {% if sel_branch == 'CSIT' %}selected{% endif %}>CSIT</option>
+                                    <option value="CS" {% if sel_branch == 'CS' %}selected{% endif %}>CS</option>
+                                    <option value="IT" {% if sel_branch == 'IT' %}selected{% endif %}>IT</option>
+                                    <option value="ECE" {% if sel_branch == 'ECE' %}selected{% endif %}>ECE</option>
+                                    <option value="EN" {% if sel_branch == 'EN' %}selected{% endif %}>EN / EEE</option>
+                                    <option value="ME" {% if sel_branch == 'ME' %}selected{% endif %}>ME</option>
+                                    <option value="CE" {% if sel_branch == 'CE' %}selected{% endif %}>CE</option>
+                                    <option value="Other" {% if sel_branch == 'Other' %}selected{% endif %}>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password & Confirm Password -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-lock-fill"></i></span>
+                                <input type="password" id="regPass" name="password" class="form-control auth-pill-input with-icon border-end-0" placeholder="Min 6 chars + digit" required>
+                                <button type="button" class="btn btn-outline-secondary btn-peek-pill text-muted" onclick="toggleRegPeek('regPass', 'regPeekIcon1')">
+                                    <i class="bi bi-eye" id="regPeekIcon1"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="reg-field-label">Confirm Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text input-icon-pill"><i class="bi bi-shield-lock-fill"></i></span>
+                                <input type="password" id="regConfirmPass" name="confirm_password" class="form-control auth-pill-input with-icon border-end-0" placeholder="Repeat password" required>
+                                <button type="button" class="btn btn-outline-secondary btn-peek-pill text-muted" onclick="toggleRegPeek('regConfirmPass', 'regPeekIcon2')">
+                                    <i class="bi bi-eye" id="regPeekIcon2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-cyan-gradient mb-2">
+                        Register @kiet.edu Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Special Platform SSO Modal -->
+    <div class="modal fade" id="ssoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-light border-0 pb-0">
+                    <div class="d-flex align-items-center gap-2">
+                        <div id="ssoProviderIcon" class="fs-4"></div>
+                        <h5 class="modal-title fw-bold" id="ssoModalTitle">Special Platform Login</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-info py-2 small d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-info-circle-fill fs-5"></i>
+                        <div>Institutional Security: Login is permitted only for official <strong>@kiet.edu</strong> email addresses.</div>
+                    </div>
+
+                    <div id="ssoFeedback" class="mb-3"></div>
+
+                    <form id="ssoForm" onsubmit="submitSsoLogin(event)" autocomplete="off">
+                        <input type="hidden" id="ssoProviderInput" value="google">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">KIET Institutional Email (@kiet.edu)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-envelope-at-fill text-primary"></i></span>
+                                <input type="email" id="ssoEmailInput" name="sso_institutional_email" class="form-control" value="" placeholder="yourid@kiet.edu" autocomplete="one-time-code" readonly onfocus="this.removeAttribute('readonly');" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-cyan-gradient w-100 py-2 fs-6 fw-bold" id="btnSsoSubmit">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Continue with Special Platform
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Interactive Yeti Mascot & Unified Auth Handlers -->
+    <script>
+        const yeti = document.getElementById('yetiContainer');
+        const pupilLeft = document.getElementById('pupilLeft');
+        const pupilRight = document.getElementById('pupilRight');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const captchaInput = document.getElementById('captchaInput');
+        const btnTogglePeek = document.getElementById('btnTogglePeek');
+        const peekIcon = document.getElementById('peekIcon');
+        const authFeedback = document.getElementById('authFeedback');
+        const flashMessagesContainer = document.getElementById('flashMessagesContainer');
+        const yetiMouth = document.getElementById('yetiMouth');
+        const yetiTears = document.getElementById('yetiTears');
+        const yetiBlush = document.getElementById('yetiBlush');
+        const captchaLabel = document.querySelector('.captcha-pill');
+
+        let currentAuthMode = "{{ current_mode }}";
+        let isPeeking = false;
+        let isRegPeeking = false;
+
+        function switchAuthMode(mode) {
+            currentAuthMode = mode === 'register' ? 'register' : 'login';
+            const loginSec = document.getElementById('loginSection');
+            const regSec = document.getElementById('registerSection');
+            const tabLogin = document.getElementById('tabLoginBtn');
+            const tabReg = document.getElementById('tabRegisterBtn');
+            const formTitle = document.getElementById('authFormTitle');
+            const welcomeTitle = document.getElementById('welcomeTitle');
+            const welcomeDesc = document.getElementById('welcomeDesc');
+            const welcomeBtn = document.getElementById('welcomeToggleBtn');
+
+            authFeedback.innerHTML = '';
+            setYetiEmotion('neutral');
+            yeti.classList.remove('cover-eyes', 'peeking', 'look-down', 'curious');
+
+            if (currentAuthMode === 'register') {
+                loginSec.classList.add('d-none');
+                regSec.classList.remove('d-none');
+                tabLogin.classList.remove('active');
+                tabReg.classList.add('active');
+                formTitle.textContent = 'Create Account';
+                welcomeTitle.textContent = 'Welcome Back!';
+                welcomeDesc.textContent = 'Already registered in the KIET placement portal? Sign in with your username or @kiet.edu email.';
+                welcomeBtn.textContent = 'Login';
+                document.title = 'Register - Student Pulse & KIET Portal';
+            } else {
+                regSec.classList.add('d-none');
+                loginSec.classList.remove('d-none');
+                tabReg.classList.remove('active');
+                tabLogin.classList.add('active');
+                formTitle.textContent = 'Login';
+                welcomeTitle.textContent = 'Hello, Welcome';
+                welcomeDesc.textContent = "Don't have an Account? Join your university portal with your official @kiet.edu credentials.";
+                welcomeBtn.textContent = 'Register';
+                document.title = 'Sign In - Student Pulse & KIET Portal';
+            }
+        }
+
+        function toggleAuthModeFromPanel() {
+            switchAuthMode(currentAuthMode === 'register' ? 'login' : 'register');
+        }
+
+        // Track text inputs with Yeti eyes
+        function attachEyeTracker(el) {
+            if (!el) return;
+            el.addEventListener('focus', () => {
+                yeti.classList.remove('cover-eyes', 'peeking', 'curious');
+                yeti.classList.add('look-down');
+            });
+            el.addEventListener('input', (e) => {
+                const len = e.target.value.length;
+                const eyeX = Math.min(Math.max((len - 12) * 0.35, -4), 4);
+                pupilLeft.style.transform = `translate(${eyeX}px, 5px)`;
+                pupilRight.style.transform = `translate(${eyeX}px, 5px)`;
+            });
+            el.addEventListener('blur', () => {
+                yeti.classList.remove('look-down');
+                pupilLeft.style.transform = 'translate(0px, 0px)';
+                pupilRight.style.transform = 'translate(0px, 0px)';
+            });
+        }
+
+        attachEyeTracker(emailInput);
+        document.querySelectorAll('.yeti-track-input').forEach(attachEyeTracker);
+
+        passwordInput.addEventListener('focus', () => {
+            if (!isPeeking) {
+                yeti.classList.remove('look-down', 'curious');
+                yeti.classList.add('cover-eyes');
+            }
+        });
+
+        passwordInput.addEventListener('blur', () => {
+            if (!isPeeking) {
+                yeti.classList.remove('cover-eyes');
+            }
+        });
+
+        btnTogglePeek.addEventListener('click', () => {
+            isPeeking = !isPeeking;
+            if (isPeeking) {
+                passwordInput.type = 'text';
+                peekIcon.className = 'bi bi-eye-slash';
+                yeti.classList.add('cover-eyes', 'peeking');
+            } else {
+                passwordInput.type = 'password';
+                peekIcon.className = 'bi bi-eye';
+                yeti.classList.remove('peeking');
+                if (document.activeElement !== passwordInput) {
+                    yeti.classList.remove('cover-eyes');
+                }
+            }
+        });
+
+        const regPassInput = document.getElementById('regPass');
+        const regConfirmInput = document.getElementById('regConfirmPass');
+        [regPassInput, regConfirmInput].forEach(p => {
+            if (!p) return;
+            p.addEventListener('focus', () => {
+                if (!isRegPeeking) {
+                    yeti.classList.remove('look-down', 'curious');
+                    yeti.classList.add('cover-eyes');
+                }
+            });
+            p.addEventListener('blur', () => {
+                if (!isRegPeeking) {
+                    yeti.classList.remove('cover-eyes');
+                }
+            });
+        });
+
+        function toggleRegPeek(inputId, iconId) {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!inp || !icon) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+                isRegPeeking = true;
+                yeti.classList.add('cover-eyes', 'peeking');
+            } else {
+                inp.type = 'password';
+                icon.className = 'bi bi-eye';
+                isRegPeeking = false;
+                yeti.classList.remove('peeking', 'cover-eyes');
+            }
+        }
+
+        captchaInput.addEventListener('focus', () => {
+            yeti.classList.remove('cover-eyes', 'look-down');
+            yeti.classList.add('curious');
+        });
+
+        captchaInput.addEventListener('blur', () => {
+            yeti.classList.remove('curious');
+        });
+
+        function selectLoginRole(role) {
+            const roleInput = document.getElementById('loginRoleInput');
+            const btnStudent = document.getElementById('roleBtnStudent');
+            const btnStaff = document.getElementById('roleBtnStaff');
+            const btnAdmin = document.getElementById('roleBtnAdmin');
+
+            [btnStudent, btnStaff, btnAdmin].forEach(b => b && b.classList.remove('active'));
+            if (role === 'staff') {
+                btnStaff && btnStaff.classList.add('active');
+                emailInput.placeholder = 'Staff Username or Email (@kiet.edu)';
+                passwordInput.placeholder = 'Staff Password';
+            } else if (role === 'admin') {
+                btnAdmin && btnAdmin.classList.add('active');
+                emailInput.placeholder = 'Admin Username or Email (@kiet.edu)';
+                passwordInput.placeholder = 'Admin Password';
+            } else {
+                role = 'student';
+                btnStudent && btnStudent.classList.add('active');
+                emailInput.placeholder = 'Student Username or Email (@kiet.edu)';
+                passwordInput.placeholder = 'Student Password';
+            }
+
+            if (roleInput) roleInput.value = role;
+            emailInput.setAttribute('readonly', 'readonly');
+            passwordInput.setAttribute('readonly', 'readonly');
+            emailInput.value = '';
+            passwordInput.value = '';
+            authFeedback.innerHTML = '';
+            setYetiEmotion('neutral');
+            yeti.classList.remove('cover-eyes', 'look-down', 'curious');
+            pupilLeft.style.transform = 'translate(0px, 0px)';
+            pupilRight.style.transform = 'translate(0px, 0px)';
+        }
+
+        window.addEventListener('pageshow', () => {
+            emailInput.setAttribute('readonly', 'readonly');
+            passwordInput.setAttribute('readonly', 'readonly');
+            emailInput.value = '';
+            passwordInput.value = '';
+            const ssoEmailEl = document.getElementById('ssoEmailInput');
+            if (ssoEmailEl) {
+                ssoEmailEl.setAttribute('readonly', 'readonly');
+                ssoEmailEl.value = '';
+            }
+        });
+
+        function toggleBranchField() {
+            const courseEl = document.getElementById('regCourse');
+            const branchWrap = document.getElementById('branchFieldWrap');
+            const branchEl = document.getElementById('regBranch');
+            const gradCol = document.getElementById('gradYearCol');
+            if (!courseEl || !branchWrap || !branchEl || !gradCol) return;
+
+            if (courseEl.value === 'B.Tech') {
+                branchWrap.classList.remove('d-none');
+                branchEl.disabled = false;
+                branchEl.required = true;
+                gradCol.classList.remove('col-12');
+                gradCol.classList.add('col-md-6');
+            } else {
+                branchWrap.classList.add('d-none');
+                branchEl.disabled = true;
+                branchEl.required = false;
+                branchEl.value = '';
+                gradCol.classList.remove('col-md-6');
+                gradCol.classList.add('col-12');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', toggleBranchField);
+
+        // Optional Profile Photo Preview
+        function handleRegAvatarChange(input) {
+            const preview = document.getElementById('regAvatarPreview');
+            const nameEl = document.getElementById('regAvatarFileName');
+            const removeBtn = document.getElementById('btnRemoveAvatar');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Profile Preview">`;
+                };
+                reader.readAsDataURL(file);
+                nameEl.textContent = file.name;
+                removeBtn.classList.remove('d-none');
+            }
+        }
+
+        function clearRegAvatar() {
+            const input = document.getElementById('regProfilePhoto');
+            const preview = document.getElementById('regAvatarPreview');
+            const nameEl = document.getElementById('regAvatarFileName');
+            const removeBtn = document.getElementById('btnRemoveAvatar');
+            input.value = '';
+            preview.innerHTML = '<i class="bi bi-person-fill" id="regAvatarPlaceholderIcon"></i>';
+            nameEl.textContent = 'PNG, JPG or WEBP (skip if not needed)';
+            removeBtn.classList.add('d-none');
+        }
+
+        // Special Platform SSO Handlers
+        const ssoModalEl = document.getElementById('ssoModal');
+        let ssoModalInstance = null;
+
+        const ssoProviders = {
+            'google': { title: 'Sign in with Google Workspace', icon: '<i class="bi bi-google text-danger"></i>', btnText: 'Continue with Google Workspace' },
+            'kiet': { title: 'Sign in with KIET ERP Portal', icon: '<i class="bi bi-mortarboard-fill text-primary"></i>', btnText: 'Continue with KIET Portal' },
+            'microsoft': { title: 'Sign in with Microsoft 365', icon: '<i class="bi bi-microsoft text-info"></i>', btnText: 'Continue with Microsoft 365' },
+            'github': { title: 'Sign in with GitHub Student', icon: '<i class="bi bi-github text-dark"></i>', btnText: 'Continue with GitHub Developer' }
+        };
+
+        if (ssoModalEl) {
+            ssoModalEl.addEventListener('shown.bs.modal', () => {
+                const ssoEmailEl = document.getElementById('ssoEmailInput');
+                if (ssoEmailEl) {
+                    ssoEmailEl.value = '';
+                    ssoEmailEl.setAttribute('readonly', 'readonly');
+                }
+            });
+        }
+
+        function openSsoModal(provider) {
+            const info = ssoProviders[provider] || ssoProviders['google'];
+            document.getElementById('ssoModalTitle').innerText = info.title;
+            document.getElementById('ssoProviderIcon').innerHTML = info.icon;
+            document.getElementById('ssoProviderInput').value = provider;
+            document.getElementById('btnSsoSubmit').innerHTML = `<i class="bi bi-box-arrow-in-right me-1"></i> ${info.btnText}`;
+            document.getElementById('ssoFeedback').innerHTML = '';
+            const ssoEmailEl = document.getElementById('ssoEmailInput');
+            ssoEmailEl.setAttribute('readonly', 'readonly');
+            ssoEmailEl.value = '';
+
+            if (!ssoModalInstance) {
+                ssoModalInstance = new bootstrap.Modal(ssoModalEl);
+            }
+            ssoModalInstance.show();
+        }
+
+        async function submitSsoLogin(e) {
+            e.preventDefault();
+            const provider = document.getElementById('ssoProviderInput').value;
+            const email = document.getElementById('ssoEmailInput').value.trim().toLowerCase();
+            const feedbackEl = document.getElementById('ssoFeedback');
+            const submitBtn = document.getElementById('btnSsoSubmit');
+
+            if (!email.endsWith('@kiet.edu') && !email.endsWith('@kite.edu')) {
+                setYetiEmotion('crying');
+                feedbackEl.innerHTML = `
+                    <div class="alert alert-danger d-flex align-items-center gap-2 py-2 small animate-shake border-0" role="alert">
+                        <span style="font-size: 1.5rem;">😭</span>
+                        <div><strong>Access Denied:</strong> Only institutional <strong>@kiet.edu</strong> accounts are permitted to sign in!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Authenticating...';
+
+            try {
+                const res = await fetch("{{ url_for('auth.sso_login') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ provider: provider, email: email })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    setYetiEmotion('happy');
+                    feedbackEl.innerHTML = `
+                        <div class="alert alert-success d-flex align-items-center gap-2 py-2 small animate-bounce border-0" role="alert">
+                            <span style="font-size: 1.5rem;">😊</span>
+                            <div>${data.message || 'Authenticated successfully! Redirecting to dashboard...'}</div>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 800);
+                } else {
+                    setYetiEmotion('crying');
+                    feedbackEl.innerHTML = `
+                        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 small animate-shake border-0" role="alert">
+                            <span style="font-size: 1.5rem;">😭</span>
+                            <div>${data.message || 'Authentication failed. Please verify email.'}</div>
+                        </div>
+                    `;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Continue with Special Platform';
+                }
+            } catch (err) {
+                window.location.href = `{{ url_for('auth.sso_login') }}?provider=${encodeURIComponent(provider)}&email=${encodeURIComponent(email)}`;
+            }
+        }
+
+        function setYetiEmotion(emotion) {
+            if (emotion === 'happy') {
+                yeti.classList.remove('cover-eyes', 'peeking', 'look-down');
+                if (yetiMouth) yetiMouth.setAttribute('d', 'M 90 98 Q 100 114 110 98');
+                if (yetiTears) yetiTears.style.display = 'none';
+                if (yetiBlush) yetiBlush.style.display = 'block';
+                pupilLeft.style.transform = 'translate(0px, -2px)';
+                pupilRight.style.transform = 'translate(0px, -2px)';
+            } else if (emotion === 'crying') {
+                yeti.classList.remove('cover-eyes', 'peeking', 'look-down');
+                if (yetiMouth) yetiMouth.setAttribute('d', 'M 92 107 Q 100 96 108 107');
+                if (yetiTears) yetiTears.style.display = 'block';
+                if (yetiBlush) yetiBlush.style.display = 'none';
+                pupilLeft.style.transform = 'translate(0px, 3px)';
+                pupilRight.style.transform = 'translate(0px, 3px)';
+            } else {
+                if (yetiMouth) yetiMouth.setAttribute('d', 'M 92 100 Q 100 108 108 100');
+                if (yetiTears) yetiTears.style.display = 'none';
+                if (yetiBlush) yetiBlush.style.display = 'none';
+            }
+        }
+
+        function showFeedbackBanner(success, title, msg) {
+            if (success) {
+                setYetiEmotion('happy');
+                authFeedback.innerHTML = `
+                    <div class="alert alert-success d-flex align-items-center gap-3 p-3 auth-status-banner border-0 animate-bounce mb-3" role="alert">
+                        <span style="font-size: 2.3rem; line-height: 1;">😊</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold text-success" style="font-size: 1.05rem;">${title}</div>
+                            <div class="small text-muted">${msg}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                setYetiEmotion('crying');
+                authFeedback.innerHTML = `
+                    <div class="alert alert-danger d-flex align-items-center gap-3 p-3 auth-status-banner border-0 animate-shake mb-3" role="alert">
+                        <span style="font-size: 2.3rem; line-height: 1;">😭</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold text-danger" style="font-size: 1.05rem;">${title}</div>
+                            <div class="small">${msg}</div>
+                        </div>
+                        <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize state based on any server flash messages rendered
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, msg in messages %}
+                {% if category == 'danger' %}
+                    setYetiEmotion('crying');
+                {% elif category == 'success' %}
+                    setYetiEmotion('happy');
+                {% endif %}
+            {% endfor %}
+        {% endwith %}
+
+        // Login Form Submission
+        const loginForm = document.getElementById('loginForm');
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (flashMessagesContainer) flashMessagesContainer.style.display = 'none';
+
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Validating...';
+
+            const formData = new FormData(loginForm);
+            try {
+                const res = await fetch("{{ url_for('auth.login') }}", {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showFeedbackBanner(true, 'Login Successful! 😊', data.message || 'Credentials verified. Redirecting to dashboard...');
+                    setTimeout(() => { window.location.href = data.redirect; }, 800);
+                } else {
+                    showFeedbackBanner(false, 'Login Failed! 😭', data.message || 'Invalid details. Please verify and try again.');
+                    if (data.new_captcha && captchaLabel) {
+                        captchaLabel.textContent = data.new_captcha;
+                    }
+                    passwordInput.value = '';
+                    captchaInput.value = '';
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
+            } catch (err) {
+                loginForm.submit();
+            }
+        });
+
+        // Register Form Submission (with strict @kiet.edu pre-check + AJAX)
+        const registerForm = document.getElementById('registerForm');
+        registerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (flashMessagesContainer) flashMessagesContainer.style.display = 'none';
+
+            const regEmail = document.getElementById('regEmail').value.trim().toLowerCase();
+            if (!/^[a-zA-Z0-9._%+-]+@kiet\.edu$/.test(regEmail)) {
+                showFeedbackBanner(false, 'Invalid Institutional Email 😭', 'Only official @kiet.edu email addresses are allowed.');
+                return;
+            }
+
+            const submitBtn = registerForm.querySelector('button[type="submit"]');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+
+            const formData = new FormData(registerForm);
+            try {
+                const res = await fetch("{{ url_for('auth.register') }}", {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showFeedbackBanner(true, 'Registration Complete! 😊', data.message || 'Welcome to Student Pulse KIET!');
+                    setTimeout(() => { window.location.href = data.redirect; }, 800);
+                } else {
+                    showFeedbackBanner(false, 'Registration Failed 😭', data.message || 'Please check your details and try again.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
+            } catch (err) {
+                registerForm.submit();
+            }
+        });
+    </script>
+</body>
+</html>
